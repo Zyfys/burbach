@@ -16,14 +16,13 @@ const T = DE ? {
   miss: "Foto konnte nicht geladen werden — öffnen Sie es über den Link in der Bildunterschrift.",
   gen: "Generation", years: "Jahre", places: "Orte", spouse: "Ehepartner", sib: "Geschwister und Kinder", parents: "Eltern",
   kids: "Kinder in der Linie", chapters: "In den Kapiteln", sources: "Quellen", open: "öffnen", house: "Hof",
-  map: "Länderkarte auf der Wegkarte", pd: "gemeinfrei", lat: "51° n. Br.", volga: "Wolga", y41: "1941 · Deportationszug", y26: "2026 · Rückkehr",
-  pl: { hg: "Hüttengesäß", lu: "Lübeck", or: "Oranienbaum", sa: "Saratow", ba: "Balzer", ru: "Rubzowsk", dr: "Dresden" },
+  map: "Länderkarte auf der Wegkarte", pd: "gemeinfrei",
 } : {
   doc: "по документам", prob: "предположительно", gap: "неизвестно", zoom: "Открыть фото крупно",
   miss: "Фото не загрузилось — откройте его по ссылке в подписи.",
   gen: "Поколение", years: "Годы", places: "Места", spouse: "Супруг(а)", sib: "Братья, сёстры, дети", parents: "Родители",
   kids: "Дети по линии", chapters: "В главах", sources: "Источники", open: "открыть", house: "Дом",
-  map: "Карта стран на схеме пути", pd: "общественное достояние", lat: "51° с. ш.", volga: "Волга", y41: "1941 · эшелон", y26: "2026 · возвращение", pl: null,
+  map: "Карта стран на схеме пути", pd: "общественное достояние",
 };
 const byId = Object.fromEntries(F.people.map((p) => [p.id, p]));
 const STATUS = { doc: T.doc, prob: T.prob, gap: T.gap };
@@ -114,74 +113,8 @@ $("#srclist").innerHTML = Object.values(F.sources).map((s) => `<li><b>${esc(s.t)
 $("#credits").innerHTML = Object.values(F.photos).map((p) => `<li><a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(p.caption.split(".")[0])}</a> — ${esc(p.credit)}, ${esc(p.license)}, Wikimedia Commons</li>`).join("") +
   `<li><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">${T.map}</a> — Natural Earth, ${T.pd}</li>`;
 
-/* ---------- карта пути вдоль 51-й параллели ---------- */
-const svg = $("#route");
-const P = { hg: [9.05, 50.2, "Хюттенгезесс"], lu: [10.69, 53.87, "Любек"], or: [29.75, 59.92, "Ораниенбаум"], sa: [46.03, 51.53, "Саратов"],
-  ba: [45.7, 51.03, "Бальцер"], ru: [81.2, 51.52, "Рубцовск"], dr: [13.74, 51.05, "Дрезден"] };
-if (T.pl) Object.entries(T.pl).forEach(([k, n]) => { P[k][2] = n; });
-const volga = [[35.9, 56.86], [39.9, 57.63], [44, 56.33], [49.1, 55.8], [48.5, 54.3], [50.1, 53.2], [48.4, 52.3], [46.03, 51.53], [45.4, 50.1], [44.5, 48.7], [46.9, 47.2], [48.03, 46.35]];
-/* Бледная карта стран: Natural Earth 1:50m (общественное достояние) из пакета world-atlas.
-   Грузится в браузере; если не загрузилась, маршрут просто остаётся на тёмном фоне. */
-let land = null, proj = null;
-function decodeTopo(t) {
-  const [sx, sy] = t.transform.scale, [tx, ty] = t.transform.translate;
-  const arcs = t.arcs.map((a) => { let x = 0, y = 0; return a.map(([dx, dy]) => { x += dx; y += dy; return [x * sx + tx, y * sy + ty]; }); });
-  const arc = (i) => (i >= 0 ? arcs[i] : arcs[~i].slice().reverse());
-  const ring = (r) => r.flatMap((i, k) => (k ? arc(i).slice(1) : arc(i)));
-  const near = (r) => r.some(([lo, la]) => lo > -25 && lo < 125 && la > 25 && la < 82);
-  return Object.values(t.objects.countries.geometries).flatMap((g) => {
-    const polys = g.type === "Polygon" ? [g.arcs] : g.type === "MultiPolygon" ? g.arcs : [];
-    const rings = polys.flatMap((p) => p.map(ring)).filter(near);
-    return rings.length ? [rings] : [];
-  });
-}
-function drawLand() {
-  const g = $("#land", svg); if (!g || !land || !proj) return;
-  const { X, Y } = proj;
-  g.innerHTML = land.map((rings) => `<path d="${rings.map((r) => "M" + r.map(([lo, la]) => `${X(lo).toFixed(1)},${Y(la).toFixed(1)}`).join("L") + "Z").join("")}"/>`).join("");
-}
-fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json")
-  .then((r) => (r.ok ? r.json() : null)).then((t) => { if (t) { land = decodeTopo(t); drawLand(); } }).catch(() => {});
-
-function drawRoute() {
-  const W = svg.clientWidth, H = svg.clientHeight; if (!W || !H) return;
-  const small = W < 520, pad = small ? 18 : 34;
-  /* равнопромежуточная проекция с поправкой на широту: страны не растянуты */
-  const lonC = 45, latC = 53.25, k = Math.cos(latC * Math.PI / 180);
-  const s = Math.min((W - 2 * pad) / (82 * k), (H - 2 * pad) / 16.5);
-  const X = (lon) => W / 2 + (lon - lonC) * s * k, Y = (lat) => H / 2 - (lat - latC) * s;
-  proj = { X, Y };
-  const pt = (key) => [X(P[key][0]), Y(P[key][1])];
-  const q = (a, b, lift) => { const [x1, y1] = a, [x2, y2] = b; return `Q${(x1 + x2) / 2},${(y1 + y2) / 2 - lift} ${x2},${y2}`; };
-  const y51 = Y(51);
-  const v = "M" + volga.map(([lo, la]) => `${X(lo).toFixed(1)},${Y(la).toFixed(1)}`).join(" L");
-  const p1 = `M${pt("hg")} L${pt("lu")} ${q(pt("lu"), pt("or"), 20)} ${q(pt("or"), pt("sa"), -30)} L${pt("ba")}`;
-  const p2 = `M${pt("ba")} ${q(pt("ba"), pt("ru"), -H * 0.22)}`;
-  const p3 = `M${pt("ru")} ${q(pt("ru"), pt("dr"), H * 0.62)}`;
-  const label = (key, dx, dy, anchor = "start") => { const [x, y] = pt(key); return `<circle cx="${x}" cy="${y}" r="${key === "ba" || key === "dr" ? 6 : 4.5}" fill="${key === "dr" ? "#e2675f" : "#eef0f6"}"/><text class="lbl" x="${x + dx}" y="${y + dy}" text-anchor="${anchor}">${P[key][2]}</text>`; };
-  svg.innerHTML = `
-    <defs>
-      <linearGradient id="fx-g"><stop offset="0" stop-color="#000"/><stop offset=".08" stop-color="#fff"/><stop offset=".92" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
-      <linearGradient id="fy-g" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset=".16" stop-color="#fff"/><stop offset=".84" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
-      <mask id="fx" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="url(#fx-g)"/></mask>
-      <mask id="fy" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="url(#fy-g)"/></mask></defs>
-    <g mask="url(#fy)"><g id="land" mask="url(#fx)" fill="#8ea6e6" fill-opacity=".07" stroke="#8ea6e6" stroke-opacity=".22" stroke-width=".7" stroke-linejoin="round"></g></g>
-    <line x1="${pad}" x2="${W - pad}" y1="${y51}" y2="${y51}" stroke="#8ea6e6" stroke-opacity=".45" stroke-dasharray="2 6"/>
-    ${small ? "" : `<text class="lbl" x="${pad}" y="${y51 - 8}" fill-opacity=".7">${T.lat}</text>`}
-    <path d="${v}" fill="none" stroke="#5f7bc4" stroke-width="2" stroke-opacity=".6"/>
-    ${small ? "" : `<text class="lbl" x="${X(49.6) + 6}" y="${Y(54.6)}" fill-opacity=".55">${T.volga}</text>`}
-    <path class="pth p1" d="${p1}" stroke="#eef0f6"/>
-    <path class="pth p2" d="${p2}" stroke="#e2675f"/>
-    <path class="p3" d="${p3}" fill="none" stroke="#e2675f" stroke-width="2.5" stroke-dasharray="7 7"/>
-    ${label("hg", 0, 24, "middle")}${label("lu", -8, -10, "end")}${label("or", 8, -8)}${small ? "" : label("sa", 8, -8)}${label("ba", -8, 22, "end")}${label("ru", -8, 24, "end")}${label("dr", 8, -12)}
-    ${small ? `<text class="yr" x="${X(10.69) - 10}" y="${Y(59.9)}">1766</text>`
-      : `<text class="yr" x="${(X(10.69) + X(29.75)) / 2}" y="${Y(58.6)}" text-anchor="middle">1766</text>`}
-    <text class="yr" x="${(X(45.7) + X(81.2)) / 2}" y="${Y(51) + H * 0.15}" text-anchor="middle">${T.y41}</text>
-    <text class="yr" x="${(X(81.2) + X(13.74)) / 2}" y="${Y(51) - H * 0.33}" text-anchor="middle">${T.y26}</text>`;
-  $$(".pth", svg).forEach((el) => { const len = Math.ceil(el.getTotalLength()); el.style.setProperty("--len", len); el.style.strokeDasharray = len; });
-  drawLand();
-}
-const routeRO = new ResizeObserver(drawRoute); routeRO.observe(svg);
+/* ---------- карта пути вдоль 51-й параллели (map.js) ---------- */
+if (window.RouteMap) RouteMap.mount($("#route"), DE ? "de" : "ru");
 
 /* ---------- план Бальцера ---------- */
 const stage = $("#stage"), img = $("#planimg"), pins = $("#pins");

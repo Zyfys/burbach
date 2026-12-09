@@ -34,6 +34,9 @@ button{font:inherit;cursor:pointer}
 .pic img{width:100%;height:100%;object-fit:contain;display:block;min-height:0}
 .pic figcaption{font:14px/1.4 var(--sans);color:var(--mute);padding:8px 16px;flex:none}
 .pic figcaption a{color:var(--mute)}
+.pic.map{background:#17213f}
+.mapbox{flex:1;position:relative;min-height:0}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%}
 .miss{display:grid;place-items:center;color:var(--mute);font:16px var(--sans);padding:20px;text-align:center}
 
 .txt{padding:clamp(20px,4vh,48px) clamp(20px,3.5vw,56px);overflow-y:auto;background:var(--panel);border-left:1px solid var(--line)}
@@ -52,6 +55,9 @@ body.show .slide{grid-template-columns:1fr}
 body.show .txt{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(0deg,rgba(11,15,26,.92),rgba(11,15,26,.6) 70%,transparent);border:0;padding-top:60px;padding-bottom:56px;overflow:visible}
 body.show .say,body.show .words{display:none}
 body.show .pic figcaption{position:absolute;right:0;bottom:0;z-index:2;text-align:right}
+body.show .slide[data-map]{grid-template-rows:minmax(0,1fr) auto}
+body.show .slide[data-map] .txt{position:static;background:var(--panel);border-top:1px solid var(--line);padding:14px clamp(20px,3.5vw,56px)}
+body.show .slide[data-map] h2{margin:.2em 0 0}
 
 .nav{display:flex;align-items:center;justify-content:center;gap:16px;padding:10px;border-top:1px solid var(--line);flex:none}
 .arrow{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:24px;line-height:1}
@@ -67,6 +73,7 @@ body.show .pic figcaption{position:absolute;right:0;bottom:0;z-index:2;text-alig
   .slide{position:static;display:none;grid-template-columns:1fr;grid-template-rows:auto auto}
   .slide.on{display:grid}
   .pic .imgs{height:42vh}
+  .mapbox{flex:none;height:min(70vw,52vh)}
   .txt{border-left:0;border-top:1px solid var(--line)}
   body.show .txt{position:static;background:var(--panel);padding:20px}
   body.show .pic figcaption{position:static;text-align:left}
@@ -131,8 +138,14 @@ body.show .pic figcaption{position:absolute;right:0;bottom:0;z-index:2;text-alig
 
   <section class="slide" data-photos="frauenkirche">
     <div class="txt"><span class="yr">heute · Dresden</span><h2>Zurück in Deutschland</h2>
-      <div class="say"><p>Heute wohne ich in Dresden.</p><p>Nach 260 Jahren bin ich wieder in Deutschland — in der Heimat meiner Vorfahren.</p><p>Danke für Ihre Aufmerksamkeit!</p></div>
-      <div class="words"><b>Wörter</b><dl><dt>heute</dt><dd>сегодня</dd><dt>die Heimat</dt><dd>родина</dd><dt>zurück</dt><dd>обратно</dd><dt>die Aufmerksamkeit</dt><dd>внимание</dd></dl></div></div>
+      <div class="say"><p>Heute wohne ich in Dresden.</p><p>Nach 260 Jahren bin ich wieder in Deutschland — in der Heimat meiner Vorfahren.</p></div>
+      <div class="words"><b>Wörter</b><dl><dt>heute</dt><dd>сегодня</dd><dt>die Heimat</dt><dd>родина</dd><dt>zurück</dt><dd>обратно</dd></dl></div></div>
+  </section>
+
+  <section class="slide" data-map>
+    <div class="txt"><span class="yr">1766 · 1941 · 2026</span><h2>Der 51. Breitengrad</h2>
+      <div class="say"><p>Hier sehen Sie den Weg meiner Familie.</p><p>1766: von Hessen an die Wolga.</p><p>1941: mit dem Zug nach Rubzowsk.</p><p>Und ich bin über Kasachstan, Kirgisistan und Georgien nach Dresden gekommen.</p><p>Balzer, Rubzowsk und Dresden liegen fast auf einer Linie: auf dem 51. Breitengrad.</p><p>Danke für Ihre Aufmerksamkeit!</p></div>
+      <div class="words"><b>Wörter</b><dl><dt>der Weg</dt><dd>путь</dd><dt>über</dt><dd>через</dd><dt>Kasachstan, Kirgisistan, Georgien</dt><dd>Казахстан, Киргизия, Грузия</dd><dt>die Linie</dt><dd>линия</dd><dt>der Breitengrad</dt><dd>параллель (градус широты)</dd><dt>die Aufmerksamkeit</dt><dd>внимание</dd></dl></div></div>
   </section>
 </main>
 
@@ -143,6 +156,7 @@ body.show .pic figcaption{position:absolute;right:0;bottom:0;z-index:2;text-alig
 </nav>
 
 <script src="data.js?v=3"></script>
+<script src="map.js?v=4"></script>
 <script>
 {
 const F = window.FAMILY;
@@ -152,6 +166,14 @@ const slides = [...document.querySelectorAll(".slide")];
 
 /* фото слева, с автором и лицензией */
 slides.forEach((s) => {
+  if (s.hasAttribute("data-map")) {
+    const fig = document.createElement("figure"); fig.className = "pic map";
+    fig.innerHTML = `<div class="mapbox"><svg role="img" aria-label="Weg der Familie: Hessen — Wolga — Rubzowsk — Dresden, entlang dem 51. Breitengrad"></svg></div>
+      <figcaption><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Karte: Natural Earth, gemeinfrei</a></figcaption>`;
+    s.prepend(fig);
+    if (window.RouteMap) RouteMap.mount(fig.querySelector("svg"), "de");
+    return;
+  }
   const ps = s.dataset.photos.split(",").map(photo);
   const fig = document.createElement("figure"); fig.className = "pic";
   fig.innerHTML = `<div class="imgs">${ps.map((p) => `<img src="${esc(p.src)}" alt="${esc(p.caption)}">`).join("")}</div>

@@ -53,12 +53,6 @@ button{font:inherit;cursor:pointer}
 .cta:hover{background:#c63c35}
 .route{position:relative;min-height:340px;aspect-ratio:16/10;width:100%}
 .route svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.route .pth{fill:none;stroke-width:2.5;stroke-linecap:round}
-.route .lbl{font:500 16px var(--sans);fill:#e9ecf5}
-.route .yr{font:700 15px var(--sans);fill:#f08a82}
-@media(prefers-reduced-motion:no-preference){.route .pth{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 2.6s ease-out forwards}.route .pth.p2{animation-delay:1.2s}.route .p3{animation:fade 1.2s 2.2s both}}
-@keyframes fade{from{opacity:0}}
-@keyframes draw{to{stroke-dashoffset:0}}
 
 /* главы */
 .ch{padding:clamp(48px,7vw,104px) max(5vw,16px);border-bottom:1px solid var(--line);position:relative}
@@ -178,6 +172,5 @@ blockquote{margin:1.6em 0;padding:0 0 0 22px;border-left:3px solid var(--madder)
   .lineage::before{left:calc(4.4em + 11px)}
   .lineage li{grid-template-columns:4.4em 22px minmax(0,1fr);gap:10px}
   .lineage .gy{font-size:15px}
-  .route .lbl{font-size:13px}
   .stage{height:70vh}
 }
