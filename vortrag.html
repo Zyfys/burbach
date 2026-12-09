@@ -37,6 +37,19 @@ button{font:inherit;cursor:pointer}
 .pic.map{background:#17213f}
 .mapbox{flex:1;position:relative;min-height:0}
 .mapbox svg{position:absolute;inset:0;width:100%;height:100%}
+.slide.gal{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;background:#0b0f1a}
+.gview{position:relative;min-height:0;display:grid;place-items:center;padding:14px 70px}
+.gimg{position:absolute;top:14px;bottom:14px;left:70px;right:70px;width:calc(100% - 140px);height:calc(100% - 28px);object-fit:contain;filter:drop-shadow(0 8px 30px rgba(0,0,0,.6))}
+.ghead{position:absolute;left:clamp(16px,2.5vw,32px);top:14px;pointer-events:none}
+.ghead h2{font-size:clamp(22px,2.2vw,32px);margin:.3em 0 0;text-shadow:0 2px 12px #000}
+.gcount{position:absolute;right:clamp(16px,2.5vw,32px);top:18px;font:600 16px var(--sans);color:var(--mute)}
+.gnav{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:rgba(18,23,37,.7);color:var(--ink);font-size:28px;line-height:1}
+.gprev{left:10px}.gnext{right:10px}
+.gnav:disabled{opacity:.25;cursor:default}
+.gthumbs{display:flex;gap:6px;padding:8px 12px;overflow-x:auto;border-top:1px solid var(--line);scrollbar-width:thin;justify-content:safe center}
+.gthumbs button{flex:none;width:64px;height:64px;padding:0;border:2px solid transparent;border-radius:6px;overflow:hidden;background:#1a1f2e;opacity:.55}
+.gthumbs button[aria-current]{border-color:var(--madder);opacity:1}
+.gthumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .miss{display:grid;place-items:center;color:var(--mute);font:16px var(--sans);padding:20px;text-align:center}
 
 .txt{padding:clamp(20px,4vh,48px) clamp(20px,3.5vw,56px);overflow-y:auto;background:var(--panel);border-left:1px solid var(--line)}
@@ -78,6 +91,14 @@ body.show .slide[data-map] h2{margin:.2em 0 0}
   body.show .txt{position:static;background:var(--panel);padding:20px}
   body.show .pic figcaption{position:static;text-align:left}
   .bar .brand{display:none}
+  .slide.gal{grid-template-rows:auto auto}
+  .gview{height:68vh;padding:0}
+  .gimg{top:8px;bottom:52px;left:8px;right:8px;width:calc(100% - 16px);height:calc(100% - 60px)}
+  .ghead{display:none}
+  .gcount{top:auto;bottom:14px;left:12px;right:auto;font-size:14px}
+  .gnav{top:auto;bottom:4px;transform:none;width:40px;height:40px;font-size:22px}
+  .gprev{left:calc(50% - 50px)}.gnext{right:calc(50% - 50px)}
+  .gthumbs button{width:52px;height:52px}
   .bar{gap:8px}
   .bar .count{font-size:15px}
 }
@@ -142,6 +163,16 @@ body.show .slide[data-map] h2{margin:.2em 0 0}
       <div class="words"><b>Wörter</b><dl><dt>heute</dt><dd>сегодня</dd><dt>die Heimat</dt><dd>родина</dd><dt>zurück</dt><dd>обратно</dd></dl></div></div>
   </section>
 
+  <section class="slide gal" data-gallery="15" aria-label="Familienfotos">
+    <div class="gview">
+      <img class="gimg" alt="">
+      <div class="ghead"><span class="yr">Galerie</span><h2>Familienfotos</h2></div>
+      <span class="gcount" aria-live="polite"></span>
+      <button class="gnav gprev" aria-label="Vorheriges Foto">‹</button><button class="gnav gnext" aria-label="Nächstes Foto">›</button>
+    </div>
+    <div class="gthumbs" role="group" aria-label="Fotos"></div>
+  </section>
+
   <section class="slide" data-map>
     <div class="txt"><span class="yr">1766 · 1941 · 2026</span><h2>Der 51. Breitengrad</h2>
       <div class="say"><p>Hier sehen Sie den Weg meiner Familie.</p><p>1766: von Hessen an die Wolga.</p><p>1941: mit dem Zug nach Rubzowsk.</p><p>Und ich bin über Kasachstan, Kirgisistan und Georgien nach Dresden gekommen.</p><p>Balzer, Rubzowsk und Dresden liegen fast auf einer Linie: auf dem 51. Breitengrad.</p><p>Danke für Ihre Aufmerksamkeit!</p></div>
@@ -174,6 +205,7 @@ slides.forEach((s) => {
     if (window.RouteMap) RouteMap.mount(fig.querySelector("svg"), "de");
     return;
   }
+  if (!s.dataset.photos) return;
   const ps = s.dataset.photos.split(",").map(photo);
   const fig = document.createElement("figure"); fig.className = "pic";
   fig.innerHTML = `<div class="imgs">${ps.map((p) => `<img src="${esc(p.src)}" alt="${esc(p.caption)}">`).join("")}</div>
@@ -185,14 +217,46 @@ slides.forEach((s) => {
   });
 });
 
+/* галерея семейных фото: стрелки сначала листают фото, потом слайды */
+const galSlide = document.querySelector(".slide.gal");
+const gal = { n: 0, i: 0, show() {} };
+if (galSlide) {
+  gal.n = +galSlide.dataset.gallery;
+  const src = (k) => `assets/family/${String(k + 1).padStart(2, "0")}.jpg`;
+  const gimg = galSlide.querySelector(".gimg"), gcount = galSlide.querySelector(".gcount"), thumbs = galSlide.querySelector(".gthumbs");
+  thumbs.innerHTML = Array.from({ length: gal.n }, (_, k) => `<button aria-label="Foto ${k + 1}"><img src="${src(k)}" alt="" loading="lazy"></button>`).join("");
+  gal.show = (k) => {
+    gal.i = Math.max(0, Math.min(gal.n - 1, k));
+    gimg.src = src(gal.i); gimg.alt = `Familienfoto ${gal.i + 1}`;
+    gcount.textContent = `Foto ${gal.i + 1} / ${gal.n}`;
+    [...thumbs.children].forEach((b, j) => b.toggleAttribute("aria-current", j === gal.i));
+    const tb = thumbs.children[gal.i]; thumbs.scrollTo({ left: tb.offsetLeft - thumbs.clientWidth / 2 + tb.offsetWidth / 2, behavior: "smooth" });
+    galSlide.querySelector(".gprev").disabled = gal.i === 0;
+    galSlide.querySelector(".gnext").disabled = gal.i === gal.n - 1;
+    new Image().src = src(Math.min(gal.n - 1, gal.i + 1));
+  };
+  thumbs.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) gal.show([...thumbs.children].indexOf(b)); });
+  galSlide.querySelector(".gprev").addEventListener("click", () => gal.show(gal.i - 1));
+  galSlide.querySelector(".gnext").addEventListener("click", () => gal.show(gal.i + 1));
+  gal.show(0);
+}
+function step(d) {
+  if (slides[cur] === galSlide) {
+    const k = gal.i + d;
+    if (k >= 0 && k < gal.n) { gal.show(k); return; }
+  }
+  go(cur + d, d);
+}
+
 /* листание */
 const dots = document.getElementById("dots"), count = document.getElementById("count");
 dots.innerHTML = slides.map((s, i) => `<button aria-label="Folie ${i + 1}"></button>`).join("");
 let cur = -1;
-function go(i) {
+function go(i, d = 0) {
   i = Math.max(0, Math.min(slides.length - 1, i));
   if (i === cur) return;
   cur = i;
+  if (slides[i] === galSlide && d) gal.show(d < 0 ? gal.n - 1 : 0);
   slides.forEach((s, j) => { s.classList.toggle("on", j === i); s.setAttribute("aria-hidden", j !== i); });
   [...dots.children].forEach((d, j) => d.toggleAttribute("aria-current", j === i));
   count.textContent = `Folie ${i + 1} / ${slides.length}`;
@@ -201,8 +265,8 @@ function go(i) {
   history.replaceState(null, "", "#" + (i + 1));
   window.scrollTo(0, 0);
 }
-document.getElementById("prev").addEventListener("click", () => go(cur - 1));
-document.getElementById("next").addEventListener("click", () => go(cur + 1));
+document.getElementById("prev").addEventListener("click", () => step(-1));
+document.getElementById("next").addEventListener("click", () => step(1));
 dots.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) go([...dots.children].indexOf(b)); });
 
 /* текст для чтения: показать или спрятать */
@@ -217,8 +281,8 @@ full.addEventListener("click", toggleFull);
 
 document.addEventListener("keydown", (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey) return;
-  if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(cur + 1); }
-  else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+  if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); step(1); }
+  else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); step(-1); }
   else if (e.key === "Home") go(0);
   else if (e.key === "End") go(slides.length - 1);
   else if (e.key === "t" || e.key === "T") tg.click();
@@ -232,7 +296,7 @@ deck.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; sy = e.t
 deck.addEventListener("touchend", (e) => {
   if (sx === null) return;
   const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
-  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(cur + (dx < 0 ? 1 : -1));
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
 }, { passive: true });
 
 go((parseInt(location.hash.slice(1), 10) || 1) - 1);
