@@ -24,7 +24,11 @@ button{font:inherit;cursor:pointer}
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);
   background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .brand{font:400 30px/1 var(--frak);color:var(--indigo);text-decoration:none;flex:none}
-.top nav{display:flex;gap:4px;scrollbar-width:none}
+.top nav{display:flex;gap:4px;scrollbar-width:none;min-width:0}
+.lang{display:flex;flex:none;margin-left:auto;border:1px solid var(--line);border-radius:999px;padding:3px}
+.lang a{font:700 14px/1 var(--sans);letter-spacing:.08em;color:var(--mute);text-decoration:none;padding:8px 12px;border-radius:999px}
+.lang a:hover{color:var(--ink)}
+.lang a[aria-current]{background:var(--indigo);color:#fff}
 .top nav a{font:500 17px/1 var(--sans);color:var(--mute);text-decoration:none;padding:12px 10px;border-radius:6px;white-space:nowrap}
 .top nav a:hover,.top nav a.on{color:var(--ink);background:color-mix(in srgb,var(--indigo) 10%,transparent)}
 .top nav a.sep{margin-left:10px;border-left:1px solid var(--line);border-radius:0 6px 6px 0}
@@ -167,6 +171,7 @@ blockquote{margin:1.6em 0;padding:0 0 0 22px;border-left:3px solid var(--madder)
   .ch-body{grid-template-columns:minmax(0,1fr)}
   .media{position:static}
   .top{flex-wrap:wrap;gap:4px 12px}
+  .top nav{order:3;flex-basis:100%}
 }
 @media(max-width:600px){
   body{font-size:18px}

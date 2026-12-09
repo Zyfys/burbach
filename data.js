@@ -125,5 +125,63 @@ window.FAMILY = (() => {
     { x: 0.6245, y: 0.7390, label: "Бурбах", note: "Южная часть, у Хоттентайх-гассе.", kin: true },
   ];
 
-  return { photos, people, sources, houses };
+  /* Немецкий перевод: те же ключи, что выше. Пустые поля берутся из русской версии. */
+  const PD = "gemeinfrei";
+  const de = {
+    photos: {
+      volga: { caption: "Die Wolga um 1910. Farbfotografie von S. M. Prokudin-Gorski (Oberlauf, bei Subzow).", credit: "S. M. Prokudin-Gorski", license: PD },
+      ronneburg: { caption: "Die Ronneburg auf einem Stich von 1631. Hüttengesäß, wo Ernst und Johann Conrad Burbach lebten und begraben sind, liegt wenige Kilometer entfernt.", credit: "D. Meisner, E. Kieser", license: PD },
+      huettengesaess: { caption: "Hüttengesäß (Hessen) heute. Von hier stammten auch die Eltern von Susanna Bender — Johann Jost Bender und Anna Margaretha Dörr." },
+      burbach: { caption: "Burbach im Siegerland — die Stadt, die der Familie den Namen gab. Die Verbindung der ersten Namensträger zu unserer Linie ist noch nicht belegt." },
+      manifest: { caption: "Manifest Katharinas II. vom 22. Juli 1763: Land, Glaubensfreiheit, Befreiung von Steuern und Militärdienst. Exemplar im Museum für russlanddeutsche Kulturgeschichte, Detmold." },
+      truhe: { caption: "Truhe eines Kolonisten — der ganze Besitz einer Familie für Jahre der Reise. Museum für russlanddeutsche Kulturgeschichte, Detmold." },
+      buedingen: { caption: "Büdingen. 1766 sammelten sich hier Tausende Auswanderer und heirateten oft noch eilig vor der Reise nach Russland." },
+      volgamap: { caption: "Die deutschen Kolonien an der Wolga. Balzer liegt auf dem rechten, der „Bergseite“, südlich von Saratow.", license: PD },
+      kirche: { caption: "Die lutherische Kirche von Balzer, erbaut 1851. Foto um 1931 — aus der Zeit, als meine Großmutter Berta geboren wurde.", credit: "Viktor Balzerow" },
+      fabrik: { caption: "Gebäude einer Weberei aus dem 19. Jahrhundert in Balzer. Die Stadt war für Sarpinka bekannt, einen gestreiften Baumwollstoff.", credit: "Viktor Balzerow" },
+      streckerau: { caption: "Eine deutsche Kolonie an der Wolga (Streckerau), um 1920. So sahen die Straßen aus, auf denen die Kinder der Burbachs aufwuchsen." },
+      erzurum: { caption: "Kaukasusfront, Sturm auf das Fort Karakubek bei Erzurum, 1916. In diesen Wochen starb Johannes Burbach an seinen Wunden.", credit: "unbekannter Autor", license: PD },
+      coffins: { caption: "Wolgagebiet, 1921: Zwei kleine Särge werden zum Friedhof getragen. Im Sommer desselben Jahres nahm der Hunger den kleinen Theodor.", credit: "Library of Congress", license: PD },
+      children: { caption: "Kinder im Hungerjahr 1922 vor einem Holzhaus.", credit: "unbekannter Autor", license: PD },
+      famine33: { caption: "Karte der Hungersnot 1933: Schwarz markiert sind die am schwersten betroffenen Gebiete. Die untere Wolga gehört dazu.", credit: "unbekannter Autor", license: PD },
+      emblem: { caption: "Wappen der ASSR der Wolgadeutschen (1937–1941). Vier Jahre später wird die Republik mit einem einzigen Erlass aufgelöst.", credit: "Staatliches Historisches Archiv der Wolgadeutschen, Engels", license: PD },
+      garf: { caption: "Seiten des NKWD-Befehls zur Aussiedlung der Wolgadeutschen, 26. August 1941 (GARF)." },
+      rubtsovsk: { caption: "Rubzowsk, Bahnhofsplatz. Hier kamen im Herbst 1941 die Züge aus dem Wolgagebiet an." },
+      dresden1912: { caption: "Dresden im Jahr 1912 — dreißig Jahre vor der Zerstörung.", license: PD },
+      frauenkirche: { caption: "Die Frauenkirche — Dresdens lutherische Kirche, aus Ruinen wiederaufgebaut. Derselbe Glaube wie in der Kirche von Balzer." },
+    },
+    people: {
+      gerhart: { name: "Gerhart Burbach", place: "Burbach, Siegerland", bio: "Erste bekannte Erwähnung des Namens. Geboren und gestorben in Burbach. Die Verwandtschaft mit unserer belegten Linie ist nicht nachgewiesen." },
+      peter: { name: "Peter Burbach", place: "Westfalen → Obersotzbach (Hessen)", bio: "Zog nach der Familienüberlieferung von Westfalen nach Hessen. Die Verbindung zu Ernst muss noch anhand der Kirchenbücher geprüft werden." },
+      ernst: { name: "Ernst Burbach", years: "um 1657 – Dez. 1728", place: "Orleshausen → Hüttengesäß", bio: "Beginn der belegten Linie. Geboren um 1657 in Orleshausen, gestorben im Dezember 1728 in Hüttengesäß." },
+      jconrad: { name: "Johann Conrad Burbach", place: "Orleshausen → Hüttengesäß", bio: "Geboren 1688 in Orleshausen, gestorben 1763 in Hüttengesäß — im Jahr von Katharinas Manifest. Sein Enkel wird an die Wolga ziehen.", also: "1696 wurde in Büdingen Sebastian Heinrich Borbach getauft — vermutlich ein verwandter Zweig." },
+      xfather: { name: "Conrads Vater", years: "gest. vor 1775", place: "Hessen", bio: "Name unbekannt. Starb jung: 1775 ist sein Sohn als Stiefsohn im Haushalt von Heinrich Raab verzeichnet — die Witwe hatte also wieder geheiratet." },
+      conrad: { name: "Johann Conrad Burbach", years: "um 1749 – vor 1798", place: "Hessen → Balzer", spouse: "Magdalena", bio: "Erstsiedler. Kam mit etwa siebzehn Jahren an die Wolga. Revisionsliste 1775: 26 Jahre alt, Stiefsohn im Haushalt von Heinrich Raab in der Kolonie Balzer (Golyj Karamysch). Stammvater aller Burbachs in Balzer." },
+      jpeter: { name: "Johann Peter Burbach", place: "Balzer", spouse: "Susanna Bender (1777–?)", bio: "Schon in Russland geboren. 1798 der einzige männliche Erbe der Linie. Heiratete Susanna Bender, Tochter von Johann Jost Bender und Anna Margaretha Dörr, die ebenfalls aus Hüttengesäß stammten: eine Ehe unter Landsleuten am Ufer der Wolga." },
+      joh1797: { name: "Johannes Burbach", place: "Balzer", spouse: "Maria Katharina Dewald (1799–1843)", bio: "Wurde 47 Jahre alt. Seine Frau starb ein Jahr vor ihm — die Kinder blieben als Waisen zurück." },
+      joh1828: { name: "Johannes Burbach", place: "Balzer, Hof Nr. 108", spouse: "Katharina Elisabeth Engel (1834–?)", bio: "Besitzer des Hofes Nr. 108. Mit 15 Jahren Vollwaise." },
+      joh1863: { name: "Johannes Burbach", place: "Balzer, Hof Nr. 1090", spouse: "Anna Maria Kling", bio: "Familienoberhaupt in den Jahren von Krieg und Revolution. Überlebte zwei Söhne und starb am ersten Tag des Jahres 1920 — am Vorabend des Hungers.", siblings: ["Heinrich (1883 – 21.09.1906), Soldat im 162. Infanterieregiment Achalziche", "Johannes (1892 – Jan. 1916), an Wunden an der Kaukasusfront gestorben"] },
+      georg: { name: "Georg (Jegor) Burbach", place: "Balzer → Arbeitsarmee → Rubzowsk", spouse: "1) Anna Maria Rott (†11.09.1920); 2) Maria Becker, geb. Bauer", bio: "Mein Urgroßvater. Mit 20 Jahren Witwer mit einem Säugling, Katharina. Aus der zweiten Ehe stammt meine Großmutter Berta. 1941 mit der Familie in den Altai verbannt, 1942 in die Arbeitsarmee eingezogen und dort verhaftet. Kehrte zur Familie nach Rubzowsk zurück.", siblings: ["Katharina (1920), Tochter aus erster Ehe"] },
+      berta: { name: "Berta Burbach", years: "geb. 14.04.1930", place: "Balzer → Rubzowsk", spouse: "Ostimir Maljubajew", bio: "Meine Großmutter. Überlebte mit zwei Jahren den Hunger von 1932–33 und mit elf die Verbannung. Heiratete meinen Großvater, Ostimir Maljubajew, einen Waisen aus einem kasachischen Aul." },
+      tatiana: { name: "Tatjana Maljubajewa", years: "geb. 25.11.1956", place: "Rubzowsk", spouse: "Alexander Wassiljewitsch Tomilin", bio: "Meine Mutter. Geboren in Rubzowsk, ein Jahr nachdem die Sonderansiedlung der Deutschen aufgehoben wurde." },
+      boris: { name: "Boris Tomilin", years: "geb. 19.08.1986", place: "Rubzowsk → Dresden", bio: "Das bin ich. Ich habe unsere Linie aus Revisionslisten und Kirchenbüchern rekonstruiert. 2026 lebe ich in Dresden — in der Heimat meiner Vorfahren mütterlicherseits." },
+    },
+    sources: {
+      rev1775: { t: "Revisionsliste der Kolonie Balzer, 1775", d: "Conrad Burbach, 26 Jahre, Stiefsohn im Haushalt von Heinrich Raab." },
+      rev1798: { t: "Revisionsliste der Kolonie Balzer, 1798", d: "Johann Peter Burbach — der einzige männliche Erbe der Linie." },
+      pb: { t: "Personalbuch der evangelischen Gemeinde Balzer", d: "Geburten, Ehen, Todesfälle des 19. Jahrhunderts; Hofnummern 108 und 1090." },
+      kb: { t: "Kirchenbücher in Hessen: Orleshausen, Hüttengesäß, Büdingen", d: "Ernst (um 1657–1728), Johann Conrad (1688–1763), Taufe von Sebastian Heinrich Borbach (1696)." },
+      mil: { t: "Militärmeldungen 1906 und 1916", d: "162. Infanterieregiment Achalziche; Kaukasusfront." },
+      famine: { t: "Hoflisten 1921, Haushalt Nr. 1085", d: "Tod von Katharina Popp (14.05.1921) und Theodor (24.07.1921)." },
+      fs: { t: "FamilySearch, Stammbaum Burbach", d: "Personen K4P4-C59, KCGH-Q88, 9XNN-3NM, PMVZ-Y9T, PMVZ-L9N, PMVZ-184." },
+      ahsgr: { t: "Plan von Balzer 1920–1940er, AHSGR", d: "Neu gezeichnet von N. A. Schwabauer (1987), veröffentlicht in „Volk auf dem Weg“ 4/1990." },
+      oral: { t: "Familienerinnerungen", d: "Erzählungen über die Arbeitsarmee, Rubzowsk und Ostimir Maljubajew." },
+    },
+    houses: [
+      { label: "Burbach", note: "Bendersgasse, Südseite. Daneben das Haus Bartuli — so hieß der erste Vorsteher, nach dem die Kolonie Balzer benannt wurde." },
+      { label: "Burbach", note: "Im Süden des Ortes, bei der Hottenteichgasse." },
+    ],
+  };
+
+  return { photos, people, sources, houses, de };
 })();
